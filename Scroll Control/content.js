@@ -9,13 +9,15 @@
   let isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
   function shouldLimitSite() {
-    const currentDomain = window.location.hostname;
+    const currentDomain = window.location.hostname.toLowerCase();
     return websiteList.some(site => {
-      const cleanSite = site.replace(/^https?:\/\//, '').replace(/^www\./, '');
+      const cleanSite = site.replace(/^https?:\/\//, '').replace(/^www\./, '').toLowerCase();
       const cleanCurrent = currentDomain.replace(/^www\./, '');
-      return cleanCurrent.includes(cleanSite) || cleanSite.includes(cleanCurrent);
+      // Exact match or current domain is a subdomain of the configured site
+      return cleanCurrent === cleanSite || cleanCurrent.endsWith('.' + cleanSite);
     });
   }
+
 
   function loadSettings() {
     const storageAPI = typeof browser !== 'undefined' ? browser : chrome;
